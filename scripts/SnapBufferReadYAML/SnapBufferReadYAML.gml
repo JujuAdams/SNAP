@@ -187,6 +187,8 @@ function __SnapFromYAMLBufferTokenizer(_buffer) constructor
                 }
                 else
                 {
+                    var _mid_scalar = _scalar_has_content;
+                    
                     if (_value <= 32) //Whitespace
                     {
                         if (!_scalar_has_content) _chunk_start = buffer_tell(_buffer);
@@ -200,12 +202,12 @@ function __SnapFromYAMLBufferTokenizer(_buffer) constructor
                         _scalar_has_content = true;
                     }
                     
-                    if (_value == 34) //Quote "
+                    if ((_value == 34) && !_mid_scalar) //Quote ", unless it's partway through a scalar
                     {
                         _in_string = true;
                         _string_start = buffer_tell(_buffer);
                     }
-                    else if (_value == 35) //Hash #
+                    else if ((_value == 35) && (!_mid_scalar || (buffer_peek(_buffer, buffer_tell(_buffer)-2, buffer_u8) <= 32))) //Hash #, unless it's partway through a word
                     {
                         read_chunk_and_add(_chunk_start, _chunk_end, buffer_tell(_buffer), __SNAP_YAML.SCALAR);
                         
